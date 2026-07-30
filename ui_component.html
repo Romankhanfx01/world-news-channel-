@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{
+  background:transparent;
+  font-family:'Inter',sans-serif;
+  color:#F1F5F9;
+  padding:0 0 1rem 0;
+}
+
+/* ── CSS Variables ── */
+:root,[data-theme="dark"]{
+  --bg-card:#111822;
+  --bg-card-hover:#182233;
+  --primary:#3B82F6;
+  --primary-glow:rgba(59,130,246,0.25);
+  --accent:#F97316;
+  --green:#22C55E;
+  --text:#F1F5F9;
+  --text-secondary:#94A3B8;
+  --text-muted:#64748B;
+  --border:#1E293B;
+  --border-light:#2D3A50;
+  --font-mono:'JetBrains Mono',monospace;
+}
+[data-theme="light"]{
+  --bg-card:#FFFFFF;
+  --bg-card-hover:#F8FAFC;
+  --primary:#2563EB;
+  --primary-glow:rgba(37,99,235,0.2);
+  --accent:#EA580C;
+  --green:#16A34A;
+  --text:#0F172A;
+  --text-secondary:#475569;
+  --text-muted:#94A3B8;
+  --border:#E2E8F0;
+  --border-light:#CBD5E1;
+}
+
+/* ── Stats Bar ── */
+.stats-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.6rem 1rem;
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:12px;
+  margin-bottom:.5rem;
+  flex-wrap:wrap;gap:.5rem;
+}
+.stats-group{display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap;}
+.stat-item{
+  display:flex;align-items:center;gap:.4rem;
+  font-size:.78rem;color:var(--text-secondary);
+  position:relative;cursor:default;
+}
+.stat-item:hover .stat-tooltip{opacity:1;transform:translateY(-4px);}
+.stat-tooltip{
+  position:absolute;bottom:calc(100% + 6px);left:50%;
+  transform:translateX(-50%) translateY(0);
+  background:var(--bg-card);
+  border:1px solid var(--border-light);
+  border-radius:6px;padding:4px 10px;
+  font-size:.65rem;white-space:nowrap;
+  opacity:0;transition:all 200ms ease;
+  pointer-events:none;z-index:100;
+  color:var(--text-secondary);
+}
+
+/* ── Explore Button ── */
+.explore-btn{
+  font-family:var(--font-mono);font-size:.7rem;
+  color:var(--primary);cursor:pointer;
+  padding:5px 14px;border-radius:6px;
+  border:1px solid transparent;
+  background:none;transition:all 200ms ease;
+  display:flex;align-items:center;gap:4px;
+}
+.explore-btn:hover{
+  border-color:var(--primary);
+  background:rgba(59,130,246,.08);
+}
+
+/* ── Bottom Clock ── */
+.bottom-clock{
+  display:flex;align-items:center;gap:6px;
+  font-family:var(--font-mono);font-size:.75rem;
+  font-weight:600;color:var(--text);
+}
+.clock-dot{
+  width:7px;height:7px;
+  background:var(--green);border-radius:50%;
+  box-shadow:0 0 8px var(--green);
+}
+#live-bottom-clock{color:var(--primary);}
+
+/* ── Explore Panel ── */
+.explore-panel{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:12px;padding:1.2rem 1.5rem;
+  margin:.4rem 0 .6rem 0;display:none;
+  animation:slideDown 200ms ease;
+}
+.explore-panel.show{display:block;}
+@keyframes slideDown{
+  from{opacity:0;transform:translateY(-8px);}
+  to{opacity:1;transform:translateY(0);}
+}
+.ep-title{
+  font-family:var(--font-mono);font-size:.75rem;font-weight:600;
+  color:var(--text-secondary);margin-bottom:.5rem;
+}
+.ep-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem;}
+.ep-tag{
+  padding:4px 10px;border-radius:6px;font-size:.68rem;
+  color:var(--text-secondary);
+  background:rgba(59,130,246,.06);
+  border:1px solid var(--border);
+  cursor:pointer;transition:all 200ms ease;
+}
+.ep-tag:hover{border-color:var(--primary);color:var(--text);background:rgba(59,130,246,.1);}
+
+/* ── Footer ── */
+.app-footer{
+  text-align:center;padding:1.8rem 0 .5rem 0;
+  border-top:1px solid var(--border);margin-top:1.5rem;
+}
+.footer-content{display:flex;flex-direction:column;align-items:center;gap:10px;}
+.footer-avatar-wrap{
+  cursor:pointer;display:inline-flex;flex-direction:column;
+  align-items:center;position:relative;
+}
+.footer-avatar-wrap:hover .avatar-hover-hint{opacity:1;transform:translateY(0);}
+.footer-avatar{
+  width:60px;height:60px;border-radius:50%;object-fit:cover;
+  border:2.5px solid var(--border-light);
+  box-shadow:0 0 20px var(--primary-glow);
+  transition:all 300ms ease;
+}
+.footer-avatar-wrap:hover .footer-avatar{
+  border-color:var(--primary);transform:scale(1.06);
+  box-shadow:0 0 30px rgba(59,130,246,.45);
+}
+.avatar-hover-hint{
+  font-size:.6rem;font-family:var(--font-mono);
+  color:var(--primary);opacity:0;
+  transform:translateY(4px);transition:all 200ms ease;
+  margin-top:4px;pointer-events:none;
+}
+.footer-name{
+  font-family:var(--font-mono);font-size:.9rem;font-weight:700;
+  color:var(--text);letter-spacing:-.01em;
+}
+.footer-name .highlight{
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.footer-title{font-size:.72rem;color:var(--text-muted);font-weight:400;letter-spacing:.04em;}
+.footer-copyright{font-size:.6rem;color:var(--text-muted);opacity:.6;font-family:var(--font-mono);margin-top:3px;}
+
+/* ── Modal Overlay ── */
+#avatar-modal{
+  display:none;position:fixed;
+  top:0;left:0;width:100vw;height:100vh;
+  background:rgba(8,11,18,.92);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  align-items:center;justify-content:center;
+  z-index:999999;
+  animation:fadeIn 200ms ease;
+}
+#avatar-modal.open{display:flex;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.modal-card{
+  text-align:center;position:relative;
+  padding:2rem 2.5rem;
+  background:var(--bg-card);
+  border:1px solid var(--border-light);
+  border-radius:20px;
+  box-shadow:0 25px 60px rgba(0,0,0,.65);
+  max-width:360px;width:90%;
+  animation:zoomIn 250ms cubic-bezier(.16,1,.3,1);
+}
+@keyframes zoomIn{from{transform:scale(.85);opacity:0;}to{transform:scale(1);opacity:1;}}
+.modal-close{
+  position:absolute;top:12px;right:16px;
+  font-size:1.9rem;cursor:pointer;
+  color:var(--text-muted);line-height:1;
+  transition:color 200ms;
+}
+.modal-close:hover{color:var(--text);}
+.modal-img{
+  width:220px;height:220px;border-radius:50%;object-fit:cover;
+  border:4px solid var(--primary);
+  box-shadow:0 0 40px var(--primary-glow);
+  margin:0 auto;transition:transform 300ms ease;
+}
+.modal-img:hover{transform:scale(1.04);}
+.modal-name{font-family:var(--font-mono);font-size:1.25rem;font-weight:700;color:var(--text);margin-top:1rem;}
+.modal-title{font-size:.8rem;color:var(--primary);font-weight:600;margin-top:.25rem;}
+.modal-desc{font-size:.7rem;color:var(--text-muted);margin-top:.4rem;}
+
+/* Theme sync: read parent page theme */
+</style>
+</head>
+<body>
+
+<!-- ═══ STATS BAR ═══════════════════════════════════════════════════ -->
+<div class="stats-bar">
+  <div class="stats-group">
+    <span class="stat-item">
+      📰 <strong style="color:var(--text);">TOTAL_ARTICLES+</strong> Articles
+      <span class="stat-tooltip">Live articles across all categories</span>
+    </span>
+    <span class="stat-item">
+      🏷️ <strong style="color:var(--primary);">TOTAL_SOURCES+</strong> Sources
+      <span class="stat-tooltip">Unique news sources indexed</span>
+    </span>
+    <span class="stat-item">
+      🌍 <strong style="color:var(--text);">TOTAL_COUNTRIES+</strong> Countries
+      <span class="stat-tooltip">193 UN member countries covered</span>
+    </span>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <button class="explore-btn" id="explore-toggle" onclick="toggleExplore()">▼ See More / Explore</button>
+    <div class="bottom-clock">
+      <span class="clock-dot"></span>
+      <span id="live-bottom-clock">--:--:-- TZ_LABEL</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ EXPLORE PANEL ════════════════════════════════════════════════ -->
+<div class="explore-panel" id="explore-panel">
+  <div class="ep-title">📊 News Coverage by Category</div>
+  <div class="ep-tags" id="cat-tags">CAT_TAGS_HTML</div>
+  <div class="ep-title">🌐 Top News Sources (TOP_SOURCES_COUNT+)</div>
+  <div class="ep-tags" id="source-tags">SOURCE_TAGS_HTML</div>
+  <div class="ep-title">🌍 150+ Countries Coverage Across 7 Regions</div>
+  <div class="ep-tags">
+    <span class="ep-tag">🇺🇸 North America (11)</span>
+    <span class="ep-tag">🇪🇺 Europe (37)</span>
+    <span class="ep-tag">🌏 Asia (21)</span>
+    <span class="ep-tag">🌍 Middle East (15)</span>
+    <span class="ep-tag">🌍 Africa (41)</span>
+    <span class="ep-tag">🌎 Oceania (11)</span>
+    <span class="ep-tag">🌎 South America (12)</span>
+  </div>
+</div>
+
+<!-- ═══ FOOTER ═══════════════════════════════════════════════════════ -->
+<div class="app-footer">
+  <div class="footer-content">
+    <div class="footer-avatar-wrap" onclick="openModal()" tabindex="0" role="button" aria-label="View profile photo">
+      AVATAR_ELEM
+      <div class="avatar-hover-hint">🔍 Click to enlarge photo</div>
+    </div>
+    <div class="footer-name">Developed by <span class="highlight">Roman Mehmood</span></div>
+    <div class="footer-title">AI Engineer · World News Channel v2.0</div>
+    <div class="footer-copyright">© CURRENT_YEAR World News Channel — All Rights Reserved</div>
+  </div>
+</div>
+
+<!-- ═══ PROFILE MODAL ════════════════════════════════════════════════ -->
+<div id="avatar-modal" onclick="backdropClose(event)">
+  <div class="modal-card" id="modal-card" onclick="event.stopPropagation()">
+    <span class="modal-close" onclick="closeModal()">×</span>
+    MODAL_IMG_ELEM
+    <div class="modal-name">Roman Mehmood</div>
+    <div class="modal-title">AI Engineer · World News Channel Creator</div>
+    <div class="modal-desc">Specializing in Stateful AI Agents &amp; Real-Time Intelligence Platforms</div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════
+//  WORLD NEWS CHANNEL — Interactive UI Component
+//  All JS self-contained in this iframe — no cross-frame issues
+// ═══════════════════════════════════════════════════════════════════════
+
+var TZ    = "TIMEZONE_NAME";
+var LABEL = "TIMEZONE_LABEL";
+
+// ── Theme Sync ──────────────────────────────────────────────────────
+function syncTheme() {
+  try {
+    var parentTheme = window.parent.document.documentElement.getAttribute('data-theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', parentTheme);
+  } catch(e) {
+    var saved = localStorage.getItem('wcn-theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', saved);
+  }
+}
+syncTheme();
+setInterval(syncTheme, 500); // keep in sync with parent theme toggle
+
+// ── Clock ────────────────────────────────────────────────────────────
+function tick() {
+  try {
+    var now = new Date();
+    var t = new Intl.DateTimeFormat('en-US', {
+      timeZone: TZ, hour: '2-digit', minute: '2-digit',
+      second: '2-digit', hour12: false
+    }).format(now);
+    var el = document.getElementById('live-bottom-clock');
+    if (el) el.textContent = t + ' ' + LABEL;
+
+    // Also update parent top-bar clock if accessible
+    try {
+      var pd = window.parent.document;
+      var topClock = pd.getElementById('live-clock');
+      var topDate  = pd.getElementById('live-date');
+      if (topClock) topClock.textContent = t;
+      if (topDate) {
+        var d = new Intl.DateTimeFormat('en-US', {
+          timeZone: TZ, weekday: 'long', month: 'long',
+          day: 'numeric', year: 'numeric'
+        }).format(now) + ' (' + LABEL + ')';
+        topDate.textContent = d;
+      }
+    } catch(e) {}
+  } catch(err) {
+    var fb = new Date();
+    var s = String(fb.getHours()).padStart(2,'0') + ':' +
+            String(fb.getMinutes()).padStart(2,'0') + ':' +
+            String(fb.getSeconds()).padStart(2,'0');
+    var el = document.getElementById('live-bottom-clock');
+    if (el) el.textContent = s + ' ' + LABEL;
+  }
+}
+setInterval(tick, 1000);
+tick();
+
+// ── Explore Panel ────────────────────────────────────────────────────
+function toggleExplore() {
+  var panel = document.getElementById('explore-panel');
+  var btn   = document.getElementById('explore-toggle');
+  if (!panel) return;
+  panel.classList.toggle('show');
+  btn.textContent = panel.classList.contains('show')
+    ? '▲ Show Less'
+    : '▼ See More / Explore';
+}
+
+// ── Profile Modal ────────────────────────────────────────────────────
+function openModal() {
+  var m = document.getElementById('avatar-modal');
+  if (m) m.classList.add('open');
+}
+function closeModal() {
+  var m = document.getElementById('avatar-modal');
+  if (m) m.classList.remove('open');
+}
+function backdropClose(e) {
+  var card = document.getElementById('modal-card');
+  if (card && !card.contains(e.target)) closeModal();
+}
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeModal();
+});
+
+// ── Theme Toggle — expose on parent window ────────────────────────────
+function handleThemeToggle() {
+  var pd = (window.parent && window.parent.document) ? window.parent.document : document;
+  var h = pd.documentElement;
+  var cur = h.getAttribute('data-theme') || 'dark';
+  var nxt = cur === 'dark' ? 'light' : 'dark';
+  
+  pd.documentElement.setAttribute('data-theme', nxt);
+  document.documentElement.setAttribute('data-theme', nxt);
+  
+  try { localStorage.setItem('wcn-theme', nxt); } catch(e) {}
+  
+  var btn = pd.getElementById('theme-toggle');
+  if (btn) {
+    btn.innerHTML = nxt === 'dark'
+      ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
+      : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+  }
+}
+
+try { window.parent.toggleTheme = handleThemeToggle; } catch(e) {}
+window.toggleTheme = handleThemeToggle;
+
+function bindThemeToggle() {
+  try {
+    var pd = (window.parent && window.parent.document) ? window.parent.document : document;
+    var btn = pd.getElementById('theme-toggle');
+    if (btn && !btn._bound) {
+      btn._bound = true;
+      btn.addEventListener('click', handleThemeToggle);
+    }
+  } catch(e) {}
+}
+bindThemeToggle();
+setInterval(bindThemeToggle, 1000);
+
+</script>
+</body>
+</html>
