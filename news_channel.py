@@ -1436,117 +1436,157 @@ stats_and_footer_html = f"""
 """
 st.markdown(stats_and_footer_html, unsafe_allow_html=True)
 
-# Delegated event listener & Clock update
+# ── JS: Direct element binding via components.html() iframe ──────────
 js_code = f"""
 <script>
 (function() {{
     var pd = window.parent.document;
-
-    if (!pd._wcnBound) {{
-        pd._wcnBound = true;
-        pd.addEventListener('click', function(e) {{
-            var target = e.target;
-            if (!target) return;
-
-            // Explore Toggle
-            var exploreBtn = target.closest('#explore-toggle');
-            if (exploreBtn) {{
-                e.preventDefault();
-                var panel = pd.getElementById('explore-panel');
-                if (panel) {{
-                    panel.classList.toggle('show');
-                    exploreBtn.textContent = panel.classList.contains('show') ? '▲ Show Less' : '▼ See More / Explore';
-                }}
-                return;
-            }}
-
-            // Profile Avatar Click
-            var avatarTrigger = target.closest('#profile-avatar-trigger');
-            if (avatarTrigger) {{
-                e.preventDefault();
-                var modal = pd.getElementById('avatar-modal');
-                if (modal) {{
-                    if (modal.parentElement !== pd.body) {{
-                        pd.body.appendChild(modal);
-                    }}
-                    modal.style.display = 'flex';
-                }}
-                return;
-            }}
-
-            // Modal Close Button or Backdrop Click
-            var closeBtn = target.closest('#modal-close-btn');
-            var modal = pd.getElementById('avatar-modal');
-            if (closeBtn || (modal && target === modal)) {{
-                if (modal) modal.style.display = 'none';
-                return;
-            }}
-
-            // Theme Toggle Button
-            var themeBtn = target.closest('#theme-toggle');
-            if (themeBtn) {{
-                e.preventDefault();
-                var docEl = pd.documentElement;
-                var cur = docEl.getAttribute('data-theme') || 'dark';
-                var nxt = cur === 'dark' ? 'light' : 'dark';
-                docEl.setAttribute('data-theme', nxt);
-                try {{ sessionStorage.setItem('wcn-theme', nxt); }} catch(err) {{}}
-                themeBtn.innerHTML = nxt === 'dark'
-                  ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
-                  : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
-                return;
-            }}
-        }});
-
-        pd.addEventListener('keydown', function(e) {{
-            if (e.key === 'Escape') {{
-                var modal = pd.getElementById('avatar-modal');
-                if (modal) modal.style.display = 'none';
-            }}
-        }});
-    }}
-
     var TZ = "{tz_name}";
     var LABEL = "{tz_abbr}";
+
+    // ── Clock ─────────────────────────────────────────────────────────
     function tick() {{
         try {{
             var now = new Date();
-            var timeFmt = new Intl.DateTimeFormat('en-US', {{
+            var t = new Intl.DateTimeFormat('en-US', {{
                 timeZone: TZ, hour: '2-digit', minute: '2-digit',
                 second: '2-digit', hour12: false
-            }});
-            var t = timeFmt.format(now);
-            var dateFmt = new Intl.DateTimeFormat('en-US', {{
+            }}).format(now);
+            var d = new Intl.DateTimeFormat('en-US', {{
                 timeZone: TZ, weekday: 'long', month: 'long',
                 day: 'numeric', year: 'numeric'
-            }});
-            var d = dateFmt.format(now) + ' (' + LABEL + ')';
-
-            var e1 = pd.getElementById('live-clock'); if (e1) e1.textContent = t;
-            var e2 = pd.getElementById('live-date');  if (e2) e2.textContent = d;
-            var e3 = pd.getElementById('live-bottom-clock'); if (e3) e3.textContent = t + ' ' + LABEL;
+            }}).format(now) + ' (' + LABEL + ')';
+            var e1 = pd.getElementById('live-clock');       if (e1) e1.textContent = t;
+            var e2 = pd.getElementById('live-date');        if (e2) e2.textContent = d;
+            var e3 = pd.getElementById('live-bottom-clock');if (e3) e3.textContent = t + ' ' + LABEL;
         }} catch(err) {{
             var fb = new Date();
             var s = String(fb.getHours()).padStart(2,'0') + ':' +
                     String(fb.getMinutes()).padStart(2,'0') + ':' +
                     String(fb.getSeconds()).padStart(2,'0');
-            var e1 = pd.getElementById('live-clock'); if (e1) e1.textContent = s;
-            var e3 = pd.getElementById('live-bottom-clock'); if (e3) e3.textContent = s + ' ' + LABEL;
+            var e1 = pd.getElementById('live-clock');       if (e1) e1.textContent = s;
+            var e3 = pd.getElementById('live-bottom-clock');if (e3) e3.textContent = s + ' ' + LABEL;
         }}
     }}
-
     if (window._wcnClockTimer) clearInterval(window._wcnClockTimer);
     window._wcnClockTimer = setInterval(tick, 1000);
     tick();
 
+    // ── Helper: open modal ────────────────────────────────────────────
+    function openModal() {{
+        var modal = pd.getElementById('avatar-modal');
+        if (!modal) return;
+        if (modal.parentNode !== pd.body) pd.body.appendChild(modal);
+        modal.style.cssText = 'display:flex !important;position:fixed;top:0;left:0;' +
+            'width:100vw;height:100vh;z-index:2147483647;' +
+            'background:rgba(8,11,18,0.92);backdrop-filter:blur(12px);' +
+            'align-items:center;justify-content:center;';
+    }}
+    function closeModal() {{
+        var modal = pd.getElementById('avatar-modal');
+        if (modal) modal.style.display = 'none';
+    }}
+    function toggleExplorePanel() {{
+        var panel = pd.getElementById('explore-panel');
+        var btn   = pd.getElementById('explore-toggle');
+        if (!panel) return;
+        if (panel.style.display === 'block' || panel.classList.contains('show')) {{
+            panel.style.display = 'none';
+            panel.classList.remove('show');
+            if (btn) btn.textContent = '\\u25bc See More / Explore';
+        }} else {{
+            panel.style.display = 'block';
+            panel.classList.add('show');
+            if (btn) btn.textContent = '\\u25b2 Show Less';
+        }}
+    }}
+    function toggleTheme() {{
+        var docEl = pd.documentElement;
+        var cur = docEl.getAttribute('data-theme') || 'dark';
+        var nxt = cur === 'dark' ? 'light' : 'dark';
+        docEl.setAttribute('data-theme', nxt);
+        try {{ sessionStorage.setItem('wcn-theme', nxt); }} catch(e) {{}}
+        var btn = pd.getElementById('theme-toggle');
+        if (btn) btn.innerHTML = nxt === 'dark'
+            ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
+            : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+    }}
+
+    // ── Direct bind to elements (retry until found) ───────────────────
+    function bindAll() {{
+        // Explore toggle
+        var exploreBtn = pd.getElementById('explore-toggle');
+        if (exploreBtn && !exploreBtn._wcnBound) {{
+            exploreBtn._wcnBound = true;
+            exploreBtn.addEventListener('click', function(e) {{
+                e.stopPropagation(); e.preventDefault();
+                toggleExplorePanel();
+            }}, true);
+        }}
+
+        // Profile avatar trigger
+        var avatarTrigger = pd.getElementById('profile-avatar-trigger');
+        if (avatarTrigger && !avatarTrigger._wcnBound) {{
+            avatarTrigger._wcnBound = true;
+            avatarTrigger.addEventListener('click', function(e) {{
+                e.stopPropagation(); e.preventDefault();
+                openModal();
+            }}, true);
+        }}
+
+        // Modal close button
+        var closeBtn = pd.getElementById('modal-close-btn');
+        if (closeBtn && !closeBtn._wcnBound) {{
+            closeBtn._wcnBound = true;
+            closeBtn.addEventListener('click', function(e) {{
+                e.stopPropagation(); e.preventDefault();
+                closeModal();
+            }}, true);
+        }}
+
+        // Modal backdrop
+        var modal = pd.getElementById('avatar-modal');
+        if (modal && !modal._wcnBound) {{
+            modal._wcnBound = true;
+            modal.addEventListener('click', function(e) {{
+                if (e.target === modal) closeModal();
+            }}, true);
+        }}
+
+        // Theme toggle
+        var themeBtn = pd.getElementById('theme-toggle');
+        if (themeBtn && !themeBtn._wcnBound) {{
+            themeBtn._wcnBound = true;
+            themeBtn.addEventListener('click', function(e) {{
+                e.stopPropagation(); e.preventDefault();
+                toggleTheme();
+            }}, true);
+        }}
+    }}
+
+    // Escape key to close modal
+    if (!pd._wcnEscBound) {{
+        pd._wcnEscBound = true;
+        pd.addEventListener('keydown', function(e) {{
+            if (e.key === 'Escape') closeModal();
+        }});
+    }}
+
+    // Restore theme
     try {{
         var saved = sessionStorage.getItem('wcn-theme') || 'dark';
         pd.documentElement.setAttribute('data-theme', saved);
     }} catch(e) {{}}
+
+    // Retry binding every 500ms (Streamlit re-renders elements)
+    bindAll();
+    setInterval(bindAll, 500);
+
 }})();
 </script>
 """
 components.html(js_code, height=0)
+
 
 
 
